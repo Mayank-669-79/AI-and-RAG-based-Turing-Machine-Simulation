@@ -1,4 +1,3 @@
-"""Split documents into retrieval-friendly chunks."""
 """Utilities for splitting Markdown knowledge files into searchable chunks."""
 
 from __future__ import annotations
@@ -21,7 +20,7 @@ class DocumentChunk:
     content_type: str = "reference"
 
     def metadata(self) -> dict[str, str]:
-        """Return Chroma-compatible string metadata."""
+        """Return metadata in a format accepted by ChromaDB."""
         return {
             "source": self.source,
             "topic": self.topic,
@@ -74,24 +73,40 @@ def chunk_markdown(
     chunk_size: int = 1800,
     overlap: int = 250,
 ) -> list[DocumentChunk]:
-    """Split one Markdown file into overlapping chunks.
+    """Split one Markdown file into searchable chunks.
 
-    chunk_size and overlap are character counts.
+    Args:
+        path: Path to the Markdown file.
+        chunk_size: Maximum chunk size in characters.
+        overlap: Overlap size in characters for long paragraphs.
+
+    Returns:
+        A list of DocumentChunk objects.
     """
     if chunk_size <= 0:
         raise ValueError("chunk_size must be positive")
 
     if overlap < 0 or overlap >= chunk_size:
         raise ValueError(
-            "overlap must be >= 0 and smaller than chunk_size"
+            "overlap must be greater than or equal to zero "
+            "and smaller than chunk_size"
         )
 
     file_path = Path(path)
 
     if not file_path.exists():
-        raise FileNotFoundError(f"Knowledge file not found: {file_path}")
+        raise FileNotFoundError(
+            f"Knowledge file not found: {file_path}"
+        )
 
-    text = _normalise(file_path.read_text(encoding="utf-8"))
+    if not file_path.is_file():
+        raise ValueError(
+            f"The provided path is not a file: {file_path}"
+        )
+
+    text = _normalise(
+        file_path.read_text(encoding="utf-8")
+    )
 
     if not text:
         return []
@@ -114,16 +129,22 @@ def chunk_markdown(
 
         if len(candidate) <= chunk_size:
             current = candidate
-        else:
-            if current:
-                pieces.append(current)
+            continue
 
-            # Split an unusually long paragraph safely.
-            while len(paragraph) > chunk_size:
-                pieces.append(paragraph[:chunk_size].strip())
-                paragraph = paragraph[max(0, chunk_size - overlap):]
+        if current:
+            pieces.append(current)
 
-            current = paragraph
+        # Split an unusually long paragraph safely.
+        while len(paragraph) > chunk_size:
+            pieces.append(
+                paragraph[:chunk_size].strip()
+            )
+
+            paragraph = paragraph[
+                max(0, chunk_size - overlap):
+            ]
+
+        current = paragraph
 
     if current:
         pieces.append(current)
@@ -141,7 +162,11 @@ def chunk_markdown(
 
         chunks.append(
             DocumentChunk(
-                chunk_id=f"{file_path.stem}-{index:03d}-{digest}",
+                chunk_id=(
+                    f"{file_path.stem}-"
+                    f"{index:03d}-"
+                    f"{digest}"
+                ),
                 text=piece,
                 source=source,
                 topic=topic,
@@ -157,12 +182,17 @@ def load_knowledge_chunks(
     chunk_size: int = 1800,
     overlap: int = 250,
 ) -> list[DocumentChunk]:
-    """Load and chunk every Markdown file in a knowledge directory."""
+    """Load and chunk every Markdown file in a directory."""
     root = Path(knowledge_dir)
 
     if not root.exists():
         raise FileNotFoundError(
             f"Knowledge directory not found: {root}"
+        )
+
+    if not root.is_dir():
+        raise ValueError(
+            f"The provided path is not a directory: {root}"
         )
 
     chunks: list[DocumentChunk] = []
