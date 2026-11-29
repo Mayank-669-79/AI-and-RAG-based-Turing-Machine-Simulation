@@ -1,4 +1,3 @@
-"""Manage the vector store."""
 """ChromaDB persistence helpers for RAG documents."""
 
 from __future__ import annotations
@@ -14,7 +13,7 @@ DEFAULT_COLLECTION = "tm_automata_knowledge"
 def get_collection(
     persist_directory: str | Path = "data/chroma",
     collection_name: str = DEFAULT_COLLECTION,
-):
+) -> Any:
     """Open or create a persistent ChromaDB collection."""
     try:
         import chromadb
@@ -26,7 +25,10 @@ def get_collection(
 
     # Create the storage directory if it does not exist.
     persist_path = Path(persist_directory)
-    persist_path.mkdir(parents=True, exist_ok=True)
+    persist_path.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
 
     # Create a persistent ChromaDB client.
     client = chromadb.PersistentClient(
@@ -63,7 +65,7 @@ def upsert_chunks(
     if not chunk_list:
         return 0
 
-    # Store text, metadata, IDs, and vectors in ChromaDB.
+    # Store IDs, text, metadata, and vectors in ChromaDB.
     collection.upsert(
         ids=[
             chunk.chunk_id
@@ -87,7 +89,7 @@ def query_collection(
     collection: Any,
     query_embedding: list[float],
     top_k: int = 4,
-) -> dict:
+) -> dict[str, Any]:
     """Search the collection using an embedded query."""
     if top_k <= 0:
         raise ValueError("top_k must be positive")
