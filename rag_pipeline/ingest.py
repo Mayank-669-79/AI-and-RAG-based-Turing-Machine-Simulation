@@ -1,4 +1,3 @@
-"""Load source documents into the RAG pipeline."""
 """Ingest Markdown knowledge files into ChromaDB."""
 
 from __future__ import annotations
@@ -18,11 +17,11 @@ from .store import (
 )
 
 
+# Directory containing this RAG package.
 PACKAGE_DIR = Path(__file__).resolve().parent
 
-DEFAULT_KNOWLEDGE_DIR = (
-    PACKAGE_DIR / "knowledge_base"
-)
+# Default location of the Markdown knowledge base.
+DEFAULT_KNOWLEDGE_DIR = PACKAGE_DIR / "knowledge_base"
 
 
 def ingest_knowledge_base(
@@ -33,7 +32,8 @@ def ingest_knowledge_base(
     chunk_size: int = 1800,
     overlap: int = 250,
 ) -> int:
-    """Chunk, embed, and store all Markdown documents."""
+    """Chunk, embed, and store all Markdown knowledge files."""
+    # Read and split the Markdown knowledge files.
     chunks = load_knowledge_chunks(
         knowledge_dir=knowledge_dir,
         chunk_size=chunk_size,
@@ -45,17 +45,20 @@ def ingest_knowledge_base(
             f"No Markdown files found in {knowledge_dir}"
         )
 
+    # Create embeddings for every document chunk.
     embedder = Embedder(model_name=model_name)
 
     embeddings = embedder.embed(
         [chunk.text for chunk in chunks]
     )
 
+    # Open or create the persistent ChromaDB collection.
     collection = get_collection(
         persist_directory=persist_directory,
         collection_name=collection_name,
     )
 
+    # Store chunks, metadata, IDs, and embeddings.
     return upsert_chunks(
         collection=collection,
         chunks=chunks,
@@ -72,33 +75,39 @@ def main() -> None:
     parser.add_argument(
         "--knowledge-dir",
         default=str(DEFAULT_KNOWLEDGE_DIR),
+        help="Path to the Markdown knowledge base",
     )
 
     parser.add_argument(
         "--persist-dir",
         default="data/chroma",
+        help="Directory for the ChromaDB database",
     )
 
     parser.add_argument(
         "--collection",
         default=DEFAULT_COLLECTION,
+        help="Name of the ChromaDB collection",
     )
 
     parser.add_argument(
         "--model",
         default=DEFAULT_EMBEDDING_MODEL,
+        help="Sentence Transformers embedding model",
     )
 
     parser.add_argument(
         "--chunk-size",
         type=int,
         default=1800,
+        help="Maximum chunk size in characters",
     )
 
     parser.add_argument(
         "--overlap",
         type=int,
         default=250,
+        help="Overlap size for long chunks",
     )
 
     args = parser.parse_args()

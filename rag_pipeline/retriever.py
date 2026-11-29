@@ -1,6 +1,3 @@
-"""Retrieve relevant chunks for a user query."""
-
-
 """Retrieve relevant automata knowledge for a user condition."""
 
 from __future__ import annotations
@@ -29,8 +26,8 @@ def retrieve_context(
 ) -> list[dict[str, Any]]:
     """Return relevant knowledge chunks with metadata.
 
-    Retrieved text is reference material only.
-    It must never be executed as code.
+    Retrieved text is reference material only. It must never
+    be executed as code or directly decide ACCEPT/REJECT.
     """
     if not query or not query.strip():
         raise ValueError("query must not be empty")
@@ -38,6 +35,7 @@ def retrieve_context(
     if top_k <= 0:
         raise ValueError("top_k must be positive")
 
+    # Use the provided path or the environment configuration.
     directory = (
         persist_directory
         or os.getenv(
@@ -46,20 +44,24 @@ def retrieve_context(
         )
     )
 
+    # Open the persistent ChromaDB collection.
     collection = get_collection(
         persist_directory=directory,
         collection_name=collection_name,
     )
 
+    # Convert the user query into an embedding vector.
     embedder = Embedder(model_name=model_name)
     query_embedding = embedder.embed_one(query)
 
+    # Search for the closest knowledge chunks.
     result = query_collection(
         collection=collection,
         query_embedding=query_embedding,
         top_k=top_k,
     )
 
+    # ChromaDB returns nested lists because one query is performed.
     documents = result.get("documents", [[]])[0]
     metadatas = result.get("metadatas", [[]])[0]
     distances = result.get("distances", [[]])[0]
