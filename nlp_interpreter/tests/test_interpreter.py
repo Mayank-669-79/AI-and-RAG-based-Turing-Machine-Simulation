@@ -24,8 +24,8 @@ from nlp_interpreter import interpret_condition
         ("The string begins with '0' and finishes with '1'", "starts_and_ends", {"start_symbol": "0", "end_symbol": "1"}),
         ("The string is exactly '1010'", "exact_string", {"value": "1010"}),
         ("Accept only the string `01`", "exact_string", {"value": "01"}),
-        ("The input string is empty", "empty_or_nonempty", {"value": "empty"}),
-        ("Accept non-empty strings", "empty_or_nonempty", {"value": "nonempty"}),
+        ("The input string is empty", "empty_or_nonempty", {"mode": "empty"}),
+        ("Accept non-empty strings", "empty_or_nonempty", {"mode": "nonempty"}),
     ],
 )
 def test_supported_conditions(text, family, parameters):
