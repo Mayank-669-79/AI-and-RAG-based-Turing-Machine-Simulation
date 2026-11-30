@@ -1,4 +1,4 @@
-"""Utilities for splitting Markdown knowledge files into searchable chunks."""
+"""Utilities for splitting Markdown knowledge file into searchable chunks."""
 
 from __future__ import annotations
 
