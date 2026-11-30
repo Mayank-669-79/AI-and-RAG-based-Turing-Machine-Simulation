@@ -61,7 +61,7 @@ def retrieve_context(
         top_k=top_k,
     )
 
-    # ChromaDB returns nested lists because one query is performed.
+    # ChromaDB returns nested list because one query is performed.
     documents = result.get("documents", [[]])[0]
     metadatas = result.get("metadatas", [[]])[0]
     distances = result.get("distances", [[]])[0]
