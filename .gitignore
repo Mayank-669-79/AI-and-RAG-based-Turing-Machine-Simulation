@@ -43,3 +43,13 @@ demo_app.py
 /latest_review.zip
 /phase12_review.zip
 /final_review.zip
+
+
+# Local RAG vector database
+data/chroma/
+data/vector_store/
+
+# Downloaded ML models and caches
+.cache/
+.cache_huggingface/
+models/
