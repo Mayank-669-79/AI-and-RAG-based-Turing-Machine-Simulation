@@ -50,7 +50,7 @@ class Embedder:
         if not texts:
             return []
 
-        # Encode the text using the selected model.
+        # Encode the text using the selected model
         vectors = self._load().encode(
             list(texts),
             normalize_embeddings=True,
