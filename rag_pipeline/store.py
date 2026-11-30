@@ -1,4 +1,4 @@
-"""ChromaDB persistence helpers for RAG documents."""
+"""ChromaDB persistence helpers for RAG document."""
 
 from __future__ import annotations
 
