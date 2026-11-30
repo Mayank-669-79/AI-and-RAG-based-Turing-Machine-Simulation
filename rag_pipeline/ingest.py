@@ -1,4 +1,4 @@
-"""Ingest Markdown knowledge files into ChromaDB."""
+"""Ingest Markdown knowledge file into ChromaDB."""
 
 from __future__ import annotations
 
